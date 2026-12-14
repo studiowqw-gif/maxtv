@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MaxTV – Film ve Dizi İzle</title>
+<style>
+:root{--bg:#10131a;--panel:#181c26;--line:#262c3a;--text:#f2efe9;--mute:#9aa0b0;--accent:#ffb020}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Trebuchet MS","Segoe UI",sans-serif;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:0;z-index:10;background:rgba(16,19,26,.94);border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center;padding:12px 5vw;flex-wrap:wrap}
+.logo{font-family:Impact,"Arial Black",sans-serif;font-size:28px;letter-spacing:1px}
+.logo b{background:var(--accent);color:#10131a;padding:0 7px;border-radius:5px;margin-left:3px}
+nav{display:flex;gap:6px}
+nav button{background:none;border:0;color:var(--mute);padding:8px 14px;border-radius:20px}
+nav button.on,nav button:hover{background:var(--panel);color:var(--text)}
+.search{margin-left:auto;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 16px;border-radius:20px;width:min(260px,100%)}
+.hero{margin:20px 5vw;border-radius:16px;min-height:340px;padding:40px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(16,19,26,.95) 15%,rgba(16,19,26,.15)),linear-gradient(135deg,#ff5a3c,#7a1f5c 55%,#1b2a6b)}
+.hero h1{font-family:Impact,"Arial Black",sans-serif;font-size:clamp(38px,7vw,72px);font-weight:400;max-width:620px;line-height:1.05}
+.hero p{max-width:520px;color:#ddd;margin:12px 0 20px}
+.btn{display:inline-block;background:var(--accent);color:#10131a;font-weight:700;border:0;padding:11px 24px;border-radius:8px;margin-right:8px}
+.btn.alt{background:rgba(255,255,255,.14);color:var(--text)}
+section{padding:12px 5vw 8px}
+h2{font-size:22px;margin:18px 0 12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--mute);padding:6px 14px;border-radius:16px}
+.chip.on{border-color:var(--accent);color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.card{background:var(--panel);border-radius:10px;overflow:hidden;border:1px solid var(--line);text-align:left;color:inherit;padding:0;transition:transform .15s}
+.card:hover{transform:translateY(-4px)}
+.poster{aspect-ratio:2/3;display:flex;align-items:flex-end;padding:10px;font-family:Impact,sans-serif;font-size:21px;line-height:1.05;position:relative}
+.tag{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);font:700 11px sans-serif;padding:2px 8px;border-radius:10px}
+.info{padding:9px 11px 11px}
+.info b{display:block;font-size:14px}
+.info span{font-size:12px;color:var(--mute)}
+.empty{color:var(--mute);padding:30px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.open{display:flex}
+.box{background:var(--panel);border-radius:14px;max-width:760px;width:100%;max-height:92vh;overflow:auto}
+.player{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;position:relative}
+.play{width:76px;height:76px;border-radius:50%;border:0;background:var(--accent);color:#10131a;font-size:30px}
+.close{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px}
+.detail{padding:20px 24px 26px}
+.detail h3{font-size:26px}
+.meta{color:var(--mute);margin:4px 0 12px;font-size:14px}
+.eps{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.eps button{background:var(--bg);border:1px solid var(--line);color:var(--text);padding:6px 12px;border-radius:8px}
+.eps button.on{border-color:var(--accent);color:var(--accent)}
+footer{margin-top:40px;padding:28px 5vw;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+@media(max-width:600px){.hero{padding:22px;min-height:280px}.search{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#">Max<b>TV</b></a>
+  <nav>
+    <button class="on" data-t="all">Ana Sayfa</button>
+    <button data-t="film">Filmler</button>
+    <button data-t="dizi">Diziler</button>
+  </nav>
+  <input class="search" id="q" type="search" placeholder="Film veya dizi ara" aria-label="Ara">
+</header>
+
+<div class="hero">
+  <h1>Gece Yarısı Treni</h1>
+  <p>Son vagonda bir sır saklı. Yeni sezonuyla MaxTV'de, tüm bölümler hazır.</p>
+  <div><button class="btn" id="heroPlay">İzle</button><button class="btn alt" id="heroInfo">Detaylar</button></div>
+</div>
+
+<section>
+  <div class="chips" id="chips"></div>
+  <h2 id="title">Tüm içerikler</h2>
+  <div class="grid" id="grid"></div>
+</section>
+
+<footer>© 2026 MaxTV. Bu sayfadaki içerikler örnektir.</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="İçerik detayı">
+  <div class="box">
+    <div class="player" id="player"><button class="close" id="close" aria-label="Kapat">✕</button><button class="play" id="play" aria-label="Oynat">▶</button></div>
+    <div class="detail">
+      <h3 id="dTitle"></h3>
+      <div class="meta" id="dMeta"></div>
+      <p id="dDesc"></p>
+      <div class="eps" id="eps"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const G=[["#ff5a3c","#7a1f5c"],["#2a6df4","#0b1f5c"],["#12b886","#0b3d3a"],["#f59f00","#7a2e0e"],["#9c36b5","#2b1055"],["#e03131","#3b0a0a"],["#3bc9db","#1b2a6b"],["#94d82d","#1d4d2b"]];
+const D=[
+["Gece Yarısı Treni","dizi","Gerilim",2026,"96%","Tek bir trenin son vagonunda saklanan sır, yolcuların hayatını değiştiriyor.",3,6],
+["Kızıl Ufuk","film","Aksiyon",2025,"88%","Eski bir pilot, düşen uçağın kara kutusunu bulmak için çöle döner.",0,0],
+["Boğaz'da Son Yaz","film","Dram",2024,"91%","Üç kardeş, babalarının yalısını satmadan önce son kez bir araya gelir.",0,0],
+["Siyah Lale","dizi","Dram",2025,"93%","İstanbul'da bir çiçekçi dükkânı, bir ailenin tüm geçmişini açığa çıkarıyor.",2,8],
+["Kod Adı: Kuzey","dizi","Aksiyon",2026,"89%","Gizli bir birim, sınırın iki yanındaki tehdidi durdurmaya çalışır.",4,8],
+["Bir Garip Pazartesi","film","Komedi",2023,"85%","Alarmı çalmayan bir adamın her şeyi ters giden tek günü.",0,0],
+["Yıldız Tozu","film","Bilim Kurgu",2026,"94%","Uzay istasyonunda uyanan mühendis, mürettebatın kaybolduğunu fark eder.",0,0],
+["Mahalle","dizi","Komedi",2024,"90%","Dar bir sokakta komşuluğun sınırlarını zorlayan sevimli bir kalabalık.",1,10],
+["Derin Sular","film","Gerilim",2025,"87%","Bir dalgıç, batık bir geminin içinde yalnız olmadığını anlar.",0,0],
+["Son Nöbet","dizi","Gerilim",2026,"92%","Küçük bir kasabada gece nöbetçisi, her gece yeni bir kayıp dosyası bulur.",5,7],
+["Rüzgârın Çocukları","film","Dram",2022,"95%","Anadolu'da bir köy okulunun öğretmeni ve on iki öğrencisinin hikâyesi.",0,0],
+["Kırmızı Alarm","film","Aksiyon",2026,"84%","Bir itfaiye ekibi, şehrin en yüksek binasında mahsur kalır.",0,0]
+];
+let tab="all",genre="Hepsi",query="",cur=null,ep=1;
+const $=id=>document.getElementById(id);
+const gen=["Hepsi",...new Set(D.map(d=>d[2]))];
+function grad(i){const g=G[i%G.length];return`linear-gradient(160deg,${g[0]},${g[1]})`}
+function chips(){$("chips").innerHTML=gen.map(g=>`<button class="chip ${g==genre?"on":""}" data-g="${g}">${g}</button>`).join("")}
+function render(){
+  const items=D.map((d,i)=>({d,i})).filter(({d})=>(tab=="all"||d[1]==tab)&&(genre=="Hepsi"||d[2]==genre)&&d[0].toLowerCase().includes(query.toLowerCase()));
+  $("title").textContent=tab=="film"?"Filmler":tab=="dizi"?"Diziler":"Tüm içerikler";
+  $("grid").innerHTML=items.length?items.map(({d,i})=>`<button class="card" data-i="${i}"><div class="poster" style="background:${grad(i)}"><span class="tag">${d[1]=="film"?"Film":"Dizi"}</span>${d[0]}</div><div class="info"><b>${d[0]}</b><span>${d[2]}, ${d[3]}</span></div></button>`).join(""):`<p class="empty">Sonuç bulunamadı. Başka bir arama veya tür deneyin.</p>`;
+}
+function openItem(i){
+  cur=i;ep=1;const d=D[i];
+  $("player").style.background=grad(i);
+  $("dTitle").textContent=d[0];
+  $("dMeta").textContent=(d[1]=="film"?"Film":"Dizi, "+d[6]+" sezon")+" | "+d[2]+" | "+d[3]+" | Beğeni "+d[4];
+  $("dDesc").textContent=d[5];
+  eps();
+  $("modal").classList.add("open");$("play").focus();
+}
+function eps(){
+  const d=D[cur];
+  $("eps").innerHTML=d[1]=="dizi"?Array.from({length:d[7]},(_,k)=>`<button class="${k+1==ep?"on":""}" data-e="${k+1}">${k+1}. Bölüm</button>`).join(""):"";
+}
+document.addEventListener("click",e=>{
+  const t=e.target;
+  const c=t.closest(".card");if(c)return openItem(+c.dataset.i);
+  if(t.dataset.g){genre=t.dataset.g;chips();render()}
+  if(t.dataset.t){tab=t.dataset.t;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b==t));render()}
+  if(t.dataset.e){ep=+t.dataset.e;eps();$("play").textContent="▶"}
+  if(t.id=="close"||t==$("modal")){$("modal").classList.remove("open");$("play").textContent="▶"}
+  if(t.id=="play"){$("play").textContent=$("play").textContent=="▶"?"❚❚":"▶"}
+  if(t.id=="heroPlay"||t.id=="heroInfo")openItem(0);
+});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")$("modal").classList.remove("open")});
+$("q").addEventListener("input",e=>{query=e.target.value;render()});
+chips();render();
+</script>
+</body>
+</html>
